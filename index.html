@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>她光芒 · 妇女节限定</title>
+    <meta name="description" content="妇女节限定互动网页，致敬每一位闪闪发光的她。" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="petals" id="petals"></div>
+
+    <header class="hero">
+      <div class="hero__badge">3·8 限定</div>
+      <h1>致每一位了不起的她</h1>
+      <p>
+        愿你自由如风、温柔且有锋芒。这个页面，献给每一位在生活和梦想里都全力发光的女性。
+      </p>
+      <div class="hero__actions">
+        <button id="blessBtn">点亮祝福</button>
+        <button id="musicBtn" class="ghost">播放节日氛围音</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card countdown">
+        <h2>妇女节倒计时</h2>
+        <div class="count-grid">
+          <div><span id="days">0</span><em>天</em></div>
+          <div><span id="hours">0</span><em>时</em></div>
+          <div><span id="minutes">0</span><em>分</em></div>
+          <div><span id="seconds">0</span><em>秒</em></div>
+        </div>
+      </section>
+
+      <section class="card wall">
+        <h2>祝福留言墙</h2>
+        <form id="wishForm">
+          <input id="name" maxlength="20" placeholder="你的名字（可选）" />
+          <textarea id="wish" maxlength="120" required placeholder="写下你的节日祝福..."></textarea>
+          <button type="submit">发布祝福</button>
+        </form>
+        <ul id="wishList"></ul>
+      </section>
+
+      <section class="card quote">
+        <h2>今日她力量</h2>
+        <blockquote id="quoteText">“她不需要成为谁，她就是她自己，已经足够闪耀。”</blockquote>
+        <button id="nextQuote" class="ghost">换一句</button>
+      </section>
+    </main>
+
+    <footer>
+      <p>Happy Women's Day · 2026</p>
+    </footer>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
