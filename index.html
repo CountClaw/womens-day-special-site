@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>她光芒 · 妇女节限定</title>
     <meta name="description" content="妇女节限定互动网页，致敬每一位闪闪发光的她。" />
+    <meta name="theme-color" content="#ff4f9a" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -19,6 +20,7 @@
       <div class="hero__actions">
         <button id="blessBtn">点亮祝福</button>
         <button id="musicBtn" class="ghost">播放节日氛围音</button>
+        <button id="posterBtn" class="ghost">生成祝福海报</button>
       </div>
     </header>
 
@@ -31,10 +33,12 @@
           <div><span id="minutes">0</span><em>分</em></div>
           <div><span id="seconds">0</span><em>秒</em></div>
         </div>
+        <small id="todayTip"></small>
       </section>
 
       <section class="card wall">
         <h2>祝福留言墙</h2>
+        <div class="quick-wishes" id="quickWishes"></div>
         <form id="wishForm">
           <input id="name" maxlength="20" placeholder="你的名字（可选）" />
           <textarea id="wish" maxlength="120" required placeholder="写下你的节日祝福..."></textarea>
@@ -46,7 +50,10 @@
       <section class="card quote">
         <h2>今日她力量</h2>
         <blockquote id="quoteText">“她不需要成为谁，她就是她自己，已经足够闪耀。”</blockquote>
-        <button id="nextQuote" class="ghost">换一句</button>
+        <div class="row">
+          <button id="nextQuote" class="ghost">换一句</button>
+          <button id="likeBtn" class="ghost">❤️ 点赞 <span id="likeCount">0</span></button>
+        </div>
       </section>
     </main>
 
@@ -54,6 +61,7 @@
       <p>Happy Women's Day · 2026</p>
     </footer>
 
+    <canvas id="posterCanvas" width="1080" height="1920" hidden></canvas>
     <script src="./script.js"></script>
   </body>
 </html>
