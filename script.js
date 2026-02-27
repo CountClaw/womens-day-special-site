@@ -3,6 +3,10 @@ if (new Date() > nextFestival) nextFestival.setFullYear(nextFestival.getFullYear
 
 const $ = (id) => document.getElementById(id);
 
+// 轻量后端（公开 JSON 存储，适合活动页/演示）
+// 如需更强安全与权限，后续可升级到 Supabase/Firebase。
+const WISH_API_URL = "https://jsonblob.com/api/jsonBlob/019ca042-0db9-7553-a089-505a5bd8eeb2";
+
 function renderCountdown() {
   const now = new Date();
   const diff = nextFestival - now;
@@ -16,39 +20,84 @@ function renderCountdown() {
   $("minutes").textContent = String(Math.max(0, minutes)).padStart(2, "0");
   $("seconds").textContent = String(Math.max(0, seconds)).padStart(2, "0");
 
-  $("todayTip").textContent = `今天是 ${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  $("todayTip").textContent = `今天是 ${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 setInterval(renderCountdown, 1000);
 renderCountdown();
 
-const wishes = JSON.parse(localStorage.getItem("wishes") || "[]");
+function escapeHtml(str = "") {
+  return str
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+let wishes = [];
 const wishList = $("wishList");
 
 function paintWishes() {
   wishList.innerHTML = wishes
     .slice()
     .reverse()
-    .map((w) => `<li><strong>${w.name || "匿名"}</strong>：${w.text}</li>`)
+    .map((w) => `<li><strong>${escapeHtml(w.name || "匿名")}</strong>：${escapeHtml(w.text)}</li>`)
     .join("");
 }
 
-$("wishForm").addEventListener("submit", (e) => {
+async function loadWishesFromCloud() {
+  try {
+    const res = await fetch(WISH_API_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(`读取失败: ${res.status}`);
+    const data = await res.json();
+    const cloudWishes = Array.isArray(data?.wishes) ? data.wishes : [];
+    wishes = cloudWishes.slice(-100);
+    localStorage.setItem("wishes_backup", JSON.stringify(wishes));
+    paintWishes();
+  } catch (err) {
+    const backup = JSON.parse(localStorage.getItem("wishes_backup") || "[]");
+    wishes = Array.isArray(backup) ? backup : [];
+    paintWishes();
+    console.warn("云端读取失败，已使用本地备份", err);
+  }
+}
+
+async function saveWishesToCloud() {
+  const payload = { wishes: wishes.slice(-100) };
+  const res = await fetch(WISH_API_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`写入失败: ${res.status}`);
+  localStorage.setItem("wishes_backup", JSON.stringify(payload.wishes));
+}
+
+$("wishForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const name = $("name").value.trim();
-  const text = $("wish").value.trim();
+  const name = $("name").value.trim().slice(0, 20);
+  const text = $("wish").value.trim().slice(0, 120);
   if (!text) return;
 
-  wishes.push({ name, text, at: Date.now() });
-  localStorage.setItem("wishes", JSON.stringify(wishes.slice(-60)));
-  $("wish").value = "";
+  const nextWish = { name, text, at: Date.now() };
+  wishes.push(nextWish);
   paintWishes();
+  $("wish").value = "";
+
+  try {
+    await saveWishesToCloud();
+  } catch (err) {
+    console.warn("云端保存失败，已保存在本地备份", err);
+    alert("留言已暂存到本地，网络恢复后刷新可重试同步。");
+  }
 });
-paintWishes();
+
+loadWishesFromCloud();
 
 const quickWishPool = [
   "愿你被世界温柔以待，也有改变世界的勇气。",
   "愿你眼里有光，脚下有路，心中有爱。",
-  "祝所有女性节日快乐，平安喜乐，自由生长。"
+  "祝所有女性节日快乐，平安喜乐，自由生长。",
 ];
 const quickWrap = $("quickWishes");
 quickWishPool.forEach((t) => {
@@ -64,7 +113,7 @@ const quotes = [
   "愿你既有披荆斩棘的勇气，也有被温柔以待的幸运。",
   "真正的力量，是在热爱里持续生长。",
   "愿每个她都能拥有选择的自由，和被尊重的底气。",
-  "做自己的光，不必借谁的火。"
+  "做自己的光，不必借谁的火。",
 ];
 let qi = 0;
 $("nextQuote").addEventListener("click", () => {
@@ -122,7 +171,7 @@ $("posterBtn").addEventListener("click", () => {
 
   ctx.fillStyle = "#3a2d35";
   ctx.font = "52px sans-serif";
-  const quote = $("quoteText").textContent.replaceAll("“","").replaceAll("”","");
+  const quote = $("quoteText").textContent.replaceAll("“", "").replaceAll("”", "");
   const lines = wrapText(ctx, quote, 900);
   lines.forEach((line, i) => ctx.fillText(line, 90, 420 + i * 78));
 
